@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Yassir Sénégal — BI Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0e1a;color:#f9fafb;font-family:system-ui,sans-serif;font-size:13px;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#1a1828}::-webkit-scrollbar-thumb{background:#2a2840;border-radius:3px}
+select,input,button{font-family:inherit;font-size:12px}
+select:focus,input:focus{outline:none}
+.hidden{display:none!important}
+/* Grid */
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:12px}
+/* Cards */
+.card{background:#1a1828;border-radius:10px;padding:14px}
+.scorecard{background:#1a1828;border-radius:10px;padding:12px 14px}
+.scorecard .sc-label{font-size:10px;color:#9ca3af;font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.scorecard .sc-value{font-size:17px;font-weight:700;color:#f9fafb}
+.scorecard .sc-sub{font-size:10px;color:#6b7280;margin-top:2px}
+/* Bar */
+.bar-row{margin-bottom:9px}
+.bar-row .br-header{display:flex;justify-content:space-between;margin-bottom:2px}
+.bar-row .br-label{font-size:12px;color:#d1d5db;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .br-val{font-size:12px;font-weight:600}
+.bar-track{background:#2a2840;border-radius:4px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+/* Badge */
+.badge{border-radius:6px;padding:1px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+/* Table */
+table{width:100%;border-collapse:collapse}
+th{padding:7px 10px;text-align:left;color:#6b7280;font-weight:500;white-space:nowrap;border-bottom:0.5px solid #2a2840;font-size:11px}
+td{padding:7px 10px;font-size:11px;white-space:nowrap;border-top:0.5px solid #2a2840}
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tab-btn{padding:5px 14px;border-radius:20px;border:0.5px solid #2a2840;background:transparent;color:#9ca3af;cursor:pointer;font-size:12px;font-weight:500;transition:.15s}
+.tab-btn.active{background:#2d1a0e;color:#F97316;border-color:#F97316}
+/* Inputs */
+.sel{background:#1a1828;color:#f9fafb;border:0.5px solid #2a2840;border-radius:6px;padding:5px 8px}
+.inp{background:#1a1828;color:#f9fafb;border:0.5px solid #2a2840;border-radius:6px;padding:5px 8px}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#1a1828;border-radius:12px;padding:24px;min-width:320px;max-width:420px;width:90%;border:0.5px solid #2a2840}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:16px}
+.form-label{font-size:11px;color:#9ca3af;margin-bottom:4px}
+.form-inp{width:100%;background:#0f0e1a;color:#f9fafb;border:0.5px solid #2a2840;border-radius:6px;padding:7px 10px;font-size:13px;margin-bottom:12px}
+.form-sel{width:100%;background:#0f0e1a;color:#f9fafb;border:0.5px solid #2a2840;border-radius:6px;padding:7px 10px;font-size:13px;margin-bottom:12px}
+.btn-row{display:flex;gap:8px}
+.btn{border:none;border-radius:6px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;flex:1}
+.btn-orange{background:#F97316;color:#fff}
+.btn-gray{background:#2a2840;color:#9ca3af}
+.btn-red{background:#EF4444;color:#fff}
+.btn-green{background:#10B981;color:#fff}
+/* Misc */
+.header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hdr-meta{font-size:11px;color:#6b7280;display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.err{color:#EF4444;font-size:12px;margin-bottom:10px}
+.zone-row{margin-bottom:14px;cursor:pointer;padding:8px;border-radius:8px;transition:.15s}
+.zone-row:hover{background:#1a1828}
+.mode-count{background:#1a1828;border-radius:8px;padding:8px 12px;display:inline-block;margin:4px}
+#upload-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center}
+.upload-box{max-width:480px;padding:24px}
+.upload-icon{font-size:48px;margin-bottom:16px}
+.upload-title{font-size:22px;font-weight:700;color:#F97316;margin-bottom:8px}
+.upload-btn{background:#F97316;color:#fff;border:none;border-radius:10px;padding:14px 36px;font-size:15px;font-weight:700;cursor:pointer;display:block;margin:0 auto 10px}
+.upload-note{font-size:11px;color:#6b7280;margin-top:12px}
+.recouv-bloc{background:#1f1535;border-radius:10px;padding:14px 18px;margin-bottom:10px;border:1px solid #7C3AED40}
+.recouv-total-label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.recouv-total-val{font-size:26px;font-weight:800;color:#7C3AED}
+.recouv-total-sub{font-size:11px;color:#6b7280;margin-top:3px}
+.recouv-blocs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.recouv-bloc-item{background:#1a1828;border-radius:10px;padding:12px 14px;flex:1;min-width:140px}
+.rb-label{font-size:10px;color:#9ca3af;font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.rb-val{font-size:15px;font-weight:700}
+.rb-sub-label{font-size:10px;color:#6b7280}
+.rb-sub-val{font-size:13px;font-weight:700}
+.rb-divider{margin-top:6px;padding-top:6px;border-top:0.5px solid #2a2840}
+.tr-imp{background:#1f0a0a}
+.tr-paid{background:#0a1f0a}
+.map-zone-header{display:flex;justify-content:space-between;margin-bottom:3px;flex-wrap:wrap;gap:4px}
+.map-zone-city{font-size:10px;color:#6b7280;background:#2a2840;border-radius:4px;padding:1px 6px}
+.map-zone-stats{display:flex;gap:10px}
+.map-zone-footer{font-size:10px;color:#6b7280;margin-top:2px}
+.bar8{border-radius:4px;height:8px;overflow:hidden}
+.bar8-track{background:#2a2840;border-radius:4px;height:8px;overflow:hidden}
+</style>
+</head>
+<body>
+
+<!-- Upload screen -->
+<div id="upload-screen">
+  <div class="upload-box">
+    <div class="upload-icon">📊</div>
+    <div class="upload-title">Yassir Sénégal — BI Dashboard</div>
+    <div id="db-notice" style="background:#1a1828;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:12px;color:#10B981;display:none"></div>
+    <p style="font-size:13px;color:#9ca3af;margin-bottom:24px">Chargez votre export CSV mensuel Yassir</p>
+    <input type="file" id="csv-input" accept=".csv" style="display:none"/>
+    <button class="upload-btn" onclick="document.getElementById('csv-input').click()">📂 Charger le fichier CSV</button>
+    <div class="upload-note">Données traitées localement — rien n'est envoyé</div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden" style="padding:14px">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:#F97316">Yassir Sénégal — Dashboard</div>
+      <div class="hdr-meta">
+        <span id="hdr-file"></span>
+        <span id="hdr-lines"></span>
+        <span id="hdr-dates" style="color:#F59E0B;font-weight:600"></span>
+        <span id="hdr-partners" style="color:#10B981"></span>
+      </div>
+    </div>
+    <div class="filters">
+      <select class="sel" id="city-filter" onchange="applyFilters()"></select>
+      <select class="sel" id="resto-filter" onchange="applyFilters()"></select>
+      <button class="btn-gray btn" style="flex:unset;padding:5px 10px" onclick="resetUpload()">📂 Changer</button>
+      <input type="file" id="csv-input2" accept=".csv" style="display:none"/>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Pages -->
+  <div id="page-globale"></div>
+  <div id="page-restaurants" class="hidden"></div>
+  <div id="page-finance" class="hidden"></div>
+  <div id="page-mapping" class="hidden"></div>
+  <div id="page-recouvrement" class="hidden"></div>
+  <div id="page-partenaires" class="hidden"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const C={orange:"#F97316",green:"#10B981",red:"#EF4444",amber:"#F59E0B",blue:"#3B82F6",purple:"#7C3AED",gray:"#6B7280"};
+const PIN="gorgui";
+const MODES=["On The Spot","Prepaid","End Of Period","Frais de service","Hybride prepaid","Hybride On The Spot","DARKSTOR"];
+const MC={"On The Spot":C.blue,"Prepaid":C.orange,"End Of Period":C.purple,"Frais de service":C.green,"Hybride prepaid":C.amber,"Hybride On The Spot":"#ec4899","DARKSTOR":C.gray};
+const TABS_DEF=[{id:"globale",label:"Vue globale"},{id:"restaurants",label:"Restaurants"},{id:"finance",label:"Finance"},{id:"mapping",label:"Mapping"},{id:"recouvrement",label:"Recouvrement"},{id:"partenaires",label:"Base Partenaires"}];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let ALL_ROWS=[], ALL_HDRS=[], PDB={}, FNAME="", DR={min:null,max:null,days:0};
+let FILT_ROWS=[], CUR_TAB="globale";
+let MAP_CITY="Tous", MAP_ZONE="Toutes";
+let EDIT_NAME=null, CONFIRM_PENDING=null;
+
+if(!window.__yDB) window.__yDB={};
+function getDB(){return window.__yDB||{};}
+function saveDB(d){window.__yDB=Object.assign({},d);}
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function num(v){return parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""))||0;}
+function fN(x){if(x===null||x===undefined||isNaN(x))return"—";return Math.round(x).toLocaleString("fr-FR");}
+function fD(x,d){d=d===undefined?2:d;if(isNaN(x))return"—";return Number(x).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function hd(h,...c){return h.find(x=>c.some(s=>x.toLowerCase().trim()===s.toLowerCase()))||"";}
+function isDel(r){return(r[CM.status]||"").toLowerCase().includes("deliver");}
+function isCan(r){return(r[CM.status]||"").toLowerCase().includes("cancel");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+// ── Column map ────────────────────────────────────────────────────────────────
+let CM={};
+function buildCM(h){
+  CM={
+    city:hd(h,"city","ville"),area:hd(h,"Area","area","zone"),
+    restoNm:hd(h,"restaurant name"),restoA:hd(h,"restaurant area"),
+    status:hd(h,"status"),itemT:hd(h,"item total","total food"),
+    finalE:hd(h,"final earnings","admin earnings"),
+    comm:hd(h,"restaurant commission"),
+    commB:hd(h,"restaurant commission before discount","restaurant commission before"),
+    delivA:hd(h,"delivery amount"),drvPay:hd(h,"driver payout"),
+    amtR:hd(h,"amount to restaurant"),disc:hd(h,"Total Discount Amount"),
+    canRsn:hd(h,"cancellation reason ","cancellation reason"),
+    payM:hd(h,"Payment Method"),delivT:hd(h,"delivery time(M)","delivery time (M)"),
+    drvRat:hd(h,"Driver Rating"),restoRat:hd(h,"Restaurant Rating"),
+    svcChg:hd(h,"service charge"),accBy:hd(h,"Accepted By","accepted by"),
+    orderDay:hd(h,"order day","order date"),
+  };
+}
+
+// ── CSV Parser ────────────────────────────────────────────────────────────────
+function parseCSV(text){
+  const lines=text.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+  function pl(line){
+    const res=[];let cur="",q=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}
+      else if(ch===','&&!q){res.push(cur.trim());cur="";}
+      else cur+=ch;
+    }
+    res.push(cur.trim());return res;
+  }
+  const headers=pl(lines[0]);
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    if(!lines[i].trim())continue;
+    const vals=pl(lines[i]);if(vals.length<3)continue;
+    const row={};headers.forEach((h,j)=>{row[h]=vals[j]!==undefined?vals[j]:"";});
+    rows.push(row);
+  }
+  return{headers,rows};
+}
+
+// ── File handling ─────────────────────────────────────────────────────────────
+function handleFile(file){
+  if(!file)return;
+  FNAME=file.name;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const{headers:h,rows:r}=parseCSV(ev.target.result);
+    ALL_HDRS=h; ALL_ROWS=r;
+    buildCM(h);
+    // Dates
+    if(CM.orderDay){
+      const dates=r.map(x=>x[CM.orderDay]).filter(Boolean).map(d=>new Date(d)).filter(d=>!isNaN(d));
+      if(dates.length){const mn=new Date(Math.min(...dates)),mx=new Date(Math.max(...dates));DR={min:mn,max:mx,days:Math.round((mx-mn)/864e5)+1};}
+    }
+    // Auto-detect partner modes
+    const db=Object.assign({},getDB());
+    const agg={};
+    r.forEach(row=>{
+      const nm=(row[CM.restoNm]||"").trim();if(!nm)return;
+      if(!agg[nm])agg[nm]={items:[],comms:[],cbs:[],scs:[]};
+      const vi=num(row[CM.itemT]),vc=num(row[CM.comm]),vcb=CM.commB?num(row[CM.commB]):0,vsc=CM.svcChg?num(row[CM.svcChg]):0;
+      if(vi>0)agg[nm].items.push(vi);
+      agg[nm].comms.push(vc);
+      if(vcb>0)agg[nm].cbs.push(vcb);
+      if(vsc>0)agg[nm].scs.push(vsc);
+    });
+    Object.entries(agg).forEach(([nm,a])=>{
+      if(db[nm])return;
+      const tI=a.items.reduce((s,x)=>s+x,0),tC=a.comms.reduce((s,x)=>s+x,0),tCB=a.cbs.reduce((s,x)=>s+x,0),tSC=a.scs.reduce((s,x)=>s+x,0);
+      const hasSC=tSC>0,eff=tI>0?tC/tI*100:0,cont=tI>0&&tCB>0?tCB/tI*100:eff;
+      let mode="On The Spot";
+      const commission=Math.round(cont*10)/10,fraisService=hasSC?Math.round(tSC/a.scs.length):0;
+      if(eff===0&&cont===0&&hasSC)mode="Frais de service";
+      else if(eff===0&&cont===0)mode="Prepaid";
+      else if(eff>=99)mode="End Of Period";
+      else if(eff>0&&eff<99&&hasSC)mode="Hybride On The Spot";
+      db[nm]={mode,commission,fraisService,paid:false,montantPaye:0};
+    });
+    PDB=db;saveDB(db);
+    // Populate filters
+    populateFilters();
+    applyFilters();
+    showDashboard();
+  };
+  reader.readAsText(file,"UTF-8");
+}
+
+document.getElementById("csv-input").onchange=e=>handleFile(e.target.files[0]);
+document.getElementById("csv-input2").onchange=e=>handleFile(e.target.files[0]);
+
+function resetUpload(){
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("upload-screen").style.display="flex";
+  ALL_ROWS=[];ALL_HDRS=[];
+}
+
+function showDashboard(){
+  document.getElementById("upload-screen").style.display="none";
+  document.getElementById("dashboard").classList.remove("hidden");
+  buildTabs();
+  updateHeader();
+  renderCurrentTab();
+}
+
+function updateHeader(){
+  document.getElementById("hdr-file").textContent="📁 "+FNAME;
+  document.getElementById("hdr-lines").textContent="📊 "+ALL_ROWS.length.toLocaleString("fr-FR")+" lignes";
+  if(DR.days>0)document.getElementById("hdr-dates").textContent="📅 "+DR.min.toLocaleDateString("fr-FR")+" → "+DR.max.toLocaleDateString("fr-FR")+" · "+DR.days+" jours";
+  document.getElementById("hdr-partners").textContent="🏪 "+Object.keys(PDB).length+" partenaires";
+}
+
+function populateFilters(){
+  const cities=["Tous",...Array.from(new Set(ALL_ROWS.map(r=>r[CM.city]).filter(Boolean))).sort()];
+  const restos=["Tous",...Array.from(new Set(ALL_ROWS.map(r=>r[CM.restoNm]).filter(Boolean))).sort()];
+  const cf=document.getElementById("city-filter");
+  const rf=document.getElementById("resto-filter");
+  cf.innerHTML=cities.map(c=>`<option>${esc(c)}</option>`).join("");
+  rf.innerHTML=restos.map(r=>`<option>${esc(r)}</option>`).join("");
+}
+
+function applyFilters(){
+  const cf=document.getElementById("city-filter").value;
+  const rf=document.getElementById("resto-filter").value;
+  FILT_ROWS=ALL_ROWS.filter(r=>(cf==="Tous"||r[CM.city]===cf)&&(rf==="Tous"||r[CM.restoNm]===rf));
+  renderCurrentTab();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function buildTabs(){
+  const el=document.getElementById("tabs");
+  el.innerHTML=TABS_DEF.map(t=>`<button class="tab-btn${t.id===CUR_TAB?" active":""}" onclick="switchTab('${t.id}')">${t.label}</button>`).join("");
+}
+
+function switchTab(id){
+  CUR_TAB=id;
+  TABS_DEF.forEach(t=>{
+    document.getElementById("page-"+t.id).classList.toggle("hidden",t.id!==id);
+  });
+  document.querySelectorAll(".tab-btn").forEach((b,i)=>b.classList.toggle("active",TABS_DEF[i].id===id));
+  renderCurrentTab();
+}
+
+function renderCurrentTab(){
+  if(CUR_TAB==="globale")renderGlobale();
+  else if(CUR_TAB==="restaurants")renderRestaurants();
+  else if(CUR_TAB==="finance")renderFinance();
+  else if(CUR_TAB==="mapping")renderMapping();
+  else if(CUR_TAB==="recouvrement")renderRecouvrement();
+  else if(CUR_TAB==="partenaires")renderPartenaires();
+}
+
+// ── Data helpers ──────────────────────────────────────────────────────────────
+function getKPIs(rows){
+  const deliv=rows.filter(isDel), cancl=rows.filter(isCan);
+  const totRec=rows.length,totDel=deliv.length,totCan=cancl.length;
+  const accRate=totRec>0?totDel/totRec*100:0;
+  const autoAcc=CM.accBy?rows.filter(r=>{const v=(r[CM.accBy]||"").toLowerCase();return v.includes("auto")||v.includes("restaurant");}).length:0;
+  const automR=totRec>0?autoAcc/totRec*100:0;
+  const canRate=totRec>0?totCan/totRec*100:0;
+  const gmv=deliv.reduce((s,r)=>s+num(r[CM.itemT]),0);
+  const adm=rows.reduce((s,r)=>s+num(r[CM.finalE]),0);
+  const comm=rows.reduce((s,r)=>s+num(r[CM.comm]),0);
+  const pm=totDel?gmv/totDel:0;
+  const rem=rows.reduce((s,r)=>s+num(r[CM.disc]),0);
+  const dlf=rows.reduce((s,r)=>s+num(r[CM.delivA]),0);
+  const drp=rows.reduce((s,r)=>s+num(r[CM.drvPay]),0);
+  const atr=rows.reduce((s,r)=>s+num(r[CM.amtR]),0);
+  return{totRec,totDel,totCan,accRate,automR,canRate,gmv,adm,comm,pm,rem,dlf,drp,atr,deliv,cancl};
+}
+
+function getRlist(rows){
+  const map={};
+  rows.forEach(r=>{
+    const nm=r[CM.restoNm]||"Inconnu";
+    if(!map[nm])map[nm]={name:nm,city:r[CM.city]||"",area:r[CM.area]||r[CM.restoA]||"—",orders:0,delivered:0,gmv:0,commission:0,ratings:[],cancelCount:0,svcChg:0};
+    map[nm].orders++;
+    if(isDel(r)){map[nm].delivered++;map[nm].gmv+=num(r[CM.itemT]);map[nm].commission+=num(r[CM.comm]);map[nm].svcChg+=num(r[CM.svcChg]);const rat=num(r[CM.restoRat]);if(rat>0)map[nm].ratings.push(rat);}
+    else if(isCan(r))map[nm].cancelCount++;
+  });
+  return Object.values(map).map(r=>({...r,panierM:r.delivered?r.gmv/r.delivered:0,canRate:r.orders?r.cancelCount/r.orders*100:0,rating:r.ratings.length?r.ratings.reduce((a,b)=>a+b,0)/r.ratings.length:0,partner:PDB[r.name]||{mode:"On The Spot",commission:0,fraisService:0,paid:false,montantPaye:0}})).sort((a,b)=>b.gmv-a.gmv);
+}
+
+function getRecouv(rlist){
+  return rlist.map(r=>{
+    const p=r.partner,mode=p.mode||"On The Spot",cr=(p.commission||0)/100,fs=p.fraisService||0;
+    let du=0,det="";
+    if(mode==="On The Spot"){du=0;det="Déduit automatiquement";}
+    else if(mode==="Prepaid"){du=r.gmv*cr;det=p.commission+"% × "+fN(r.gmv);}
+    else if(mode==="End Of Period"){du=r.gmv*cr;det="Comm "+p.commission+"% = "+fN(du)+" FCFA";}
+    else if(mode==="Frais de service"){du=r.delivered*fs;det=fN(r.delivered)+"×"+fN(fs)+" FCFA";}
+    else if(mode==="Hybride prepaid"){const c=r.gmv*cr,f=r.delivered*fs;du=c+f;det="Comm "+fN(c)+"+FS "+fN(f);}
+    else if(mode==="Hybride On The Spot"){du=r.delivered*fs;det="FS:"+r.delivered+"×"+fN(fs);}
+    else if(mode==="DARKSTOR"){du=r.delivered*fs;det=fN(r.delivered)+"×"+fN(fs)+" FCFA";}
+    const solde=du-(p.montantPaye||0);
+    return{name:r.name,city:r.city,mode,du,montantPaye:p.montantPaye||0,solde,paid:p.paid||false,det,delivered:r.delivered,gmv:r.gmv};
+  }).filter(r=>r.du>0||r.mode==="On The Spot");
+}
+
+// ── HTML builders ─────────────────────────────────────────────────────────────
+function scorecard(label,value,sub,color){
+  color=color||C.orange;
+  return`<div class="scorecard" style="border-left:3px solid ${color}">
+    <div class="sc-label">${esc(label)}</div>
+    <div class="sc-value">${esc(String(value))}</div>
+    ${sub?`<div class="sc-sub">${esc(String(sub))}</div>`:""}
+  </div>`;
+}
+
+function barRow(label,value,max,color){
+  const pct=max?Math.min(100,value/max*100):0;
+  return`<div class="bar-row">
+    <div class="br-header"><span class="br-label">${esc(label)}</span><span class="br-val" style="color:${color}">${fN(value)}</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+function badge(mode){
+  const col=MC[mode]||C.gray;
+  return`<span class="badge" style="background:${col}22;color:${col}">${esc(mode||"—")}</span>`;
+}
+
+function kpiGrid(cards){
+  return`<div class="kpi-grid">${cards.join("")}</div>`;
+}
+
+function twoCol(left,right){
+  return`<div class="grid g2">${left}${right}</div>`;
+}
+
+// ── Vue globale ───────────────────────────────────────────────────────────────
+function renderGlobale(){
+  const k=getKPIs(FILT_ROWS);
+  const rlist=getRlist(FILT_ROWS);
+  const clist=(()=>{const m={};FILT_ROWS.forEach(r=>{const c=r[CM.city]||"Inconnu";if(!m[c])m[c]={city:c,gmv:0,delivered:0};if(isDel(r)){m[c].gmv+=num(r[CM.itemT]);m[c].delivered++;}});return Object.values(m).sort((a,b)=>b.gmv-a.gmv);})();
+  const maxDel=clist.length?clist[0].delivered:1;
+  const maxRDel=rlist.length?rlist[0].delivered:1;
+  document.getElementById("page-globale").innerHTML=`
+    ${kpiGrid([
+      scorecard("Total commandes reçues",fN(k.totRec),"sur "+(DR.days||"—")+" jours",C.orange),
+      scorecard("Total commandes livrées",fN(k.totDel),fN(k.totCan)+" annulées",C.green),
+      scorecard("Taux d'acceptation",fD(k.accRate)+" %",k.accRate>=90?"✅ Excellent":k.accRate>=75?"⚠ Moyen":"🔴 Faible",k.accRate>=90?C.green:k.accRate>=75?C.amber:C.red),
+      scorecard("Automation Rate",fD(k.automR)+" %","Acceptées auto",C.purple),
+      scorecard("Taux d'annulation",fD(k.canRate)+" %",fN(k.totCan)+" commandes",k.canRate>8?C.red:k.canRate>5?C.amber:C.green),
+      scorecard("Panier Moyen (FCFA)",fN(k.pm),"par commande livrée",C.blue),
+    ])}
+    ${twoCol(
+      `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:12px">Commandes livrées par ville</div>${clist.map(c=>barRow(c.city,c.delivered,maxDel,C.orange)).join("")}</div>`,
+      `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:12px">Top restaurants — Commandes livrées</div>${rlist.slice(0,8).map((r,i)=>barRow((i+1)+". "+r.name,r.delivered,maxRDel,C.purple)).join("")}</div>`
+    )}`;
+}
+
+// ── Restaurants ───────────────────────────────────────────────────────────────
+function renderRestaurants(){
+  const k=getKPIs(FILT_ROWS);
+  const rlist=getRlist(FILT_ROWS);
+  document.getElementById("page-restaurants").innerHTML=`
+    ${kpiGrid([
+      scorecard("Partenaires actifs",rlist.filter(r=>r.delivered>0).length,"avec ≥ 1 livraison",C.green),
+      scorecard("Meilleur GMV (FCFA)",fN(rlist[0]?rlist[0].gmv:0),rlist[0]?rlist[0].name:"",C.orange),
+      scorecard("Panier moyen (FCFA)",fN(k.pm),"",C.blue),
+      scorecard("Taux annulation",fD(k.canRate)+" %","",k.canRate>8?C.red:C.amber),
+    ])}
+    <div class="card" style="overflow:hidden">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">${rlist.length} restaurants</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>${["Restaurant","Ville","Zone","Mode","Livrées","GMV (FCFA)","Commission (FCFA)","Panier moy.","Annul. %","Rating"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+          <tbody>${rlist.map(r=>`<tr>
+            <td style="font-weight:700">${esc(r.name)}</td>
+            <td style="color:#9ca3af">${esc(r.city)}</td>
+            <td style="color:#9ca3af">${esc(r.area)}</td>
+            <td>${badge(r.partner.mode)}</td>
+            <td>${r.delivered.toLocaleString("fr-FR")}</td>
+            <td style="color:${C.orange};font-weight:700">${fN(r.gmv)}</td>
+            <td style="color:${C.purple}">${fN(r.commission)}</td>
+            <td>${fN(r.panierM)}</td>
+            <td style="color:${r.canRate>10?C.red:r.canRate>5?C.amber:C.green};font-weight:700">${fD(r.canRate)} %</td>
+            <td style="color:${r.rating>=4?C.green:r.rating>=3.5?C.amber:C.red}">${r.rating>0?"⭐ "+fD(r.rating,1):"—"}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ── Finance ───────────────────────────────────────────────────────────────────
+function renderFinance(){
+  const k=getKPIs(FILT_ROWS);
+  const rlist=getRlist(FILT_ROWS);
+  const maxComm=rlist.length?rlist[0].commission:1;
+  const maxDecomp=Math.max(k.atr,k.drp,k.adm)||1;
+  document.getElementById("page-finance").innerHTML=`
+    ${kpiGrid([
+      scorecard("GMV Brut (FCFA)",fN(k.gmv),"",C.orange),
+      scorecard("Admin Earnings (FCFA)",fN(k.adm),"",C.green),
+      scorecard("Commission Resto (FCFA)",fN(k.comm),"",C.purple),
+      scorecard("Frais Livraison (FCFA)",fN(k.dlf),"",C.blue),
+      scorecard("Payout Drivers (FCFA)",fN(k.drp),"",C.amber),
+      scorecard("Remises (FCFA)",fN(k.rem),"",C.red),
+    ])}
+    ${twoCol(
+      `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:12px">Décomposition GMV (FCFA)</div>
+        ${[{l:"Montant aux restaurants",v:k.atr,c:C.purple},{l:"Payout drivers",v:k.drp,c:C.amber},{l:"Admin earnings",v:k.adm,c:C.green},{l:"Remises accordées",v:k.rem,c:C.red},{l:"Frais de livraison",v:k.dlf,c:C.blue}].map(x=>barRow(x.l,x.v,maxDecomp,x.c)).join("")}
+      </div>`,
+      `<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:12px">Commission par restaurant (FCFA)</div>
+        ${rlist.slice(0,10).map(r=>barRow(r.name,r.commission,maxComm,C.purple)).join("")}
+      </div>`
+    )}`;
+}
+
+// ── Mapping ───────────────────────────────────────────────────────────────────
+function getMapData(city){
+  const src=city==="Tous"?ALL_ROWS:ALL_ROWS.filter(r=>r[CM.city]===city);
+  const zm={};
+  src.forEach(r=>{
+    const zone=(r[CM.area]||r[CM.restoA]||"Zone non définie").trim();
+    const city2=(r[CM.city]||"—").trim();
+    if(!zm[zone])zm[zone]={zone,city:city2,total:0,delivered:0,cancelled:0,restos:{}};
+    zm[zone].total++;
+    if(isDel(r))zm[zone].delivered++;
+    if(isCan(r))zm[zone].cancelled++;
+    const rn=(r[CM.restoNm]||"Inconnu").trim();
+    if(!zm[zone].restos[rn])zm[zone].restos[rn]={name:rn,total:0,delivered:0,cancelled:0,gmv:0,ratings:[]};
+    zm[zone].restos[rn].total++;
+    if(isDel(r)){zm[zone].restos[rn].delivered++;zm[zone].restos[rn].gmv+=num(r[CM.itemT]);}
+    if(isCan(r))zm[zone].restos[rn].cancelled++;
+    const rat=num(r[CM.restoRat]);if(rat>0)zm[zone].restos[rn].ratings.push(rat);
+  });
+  return Object.values(zm).sort((a,b)=>b.total-a.total).map(z=>({...z,restos:Object.values(z.restos).sort((a,b)=>b.total-a.total)}));
+}
+
+function renderMapping(){
+  const mapCities=["Tous",...Array.from(new Set(ALL_ROWS.map(r=>r[CM.city]).filter(Boolean))).sort()];
+  const mapData=getMapData(MAP_CITY);
+  const totMapOrd=mapData.reduce((s,z)=>s+z.total,0);
+  const mapZones=["Toutes",...mapData.map(z=>z.zone)];
+  const selZone=MAP_ZONE==="Toutes"?null:mapData.find(z=>z.zone===MAP_ZONE);
+  const uniqueRestos=new Set(mapData.flatMap(z=>z.restos.map(r=>r.name)));
+  const uniqueCities=new Set(mapData.map(z=>z.city).filter(Boolean));
+
+  let html=`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <select class="sel" id="map-city-sel" onchange="MAP_CITY=this.value;MAP_ZONE='Toutes';renderCurrentTab()">
+      ${mapCities.map(c=>`<option${c===MAP_CITY?" selected":""}>${esc(c)}</option>`).join("")}
+    </select>
+    <select class="sel" id="map-zone-sel" onchange="MAP_ZONE=this.value;renderCurrentTab()">
+      ${mapZones.map(z=>`<option${z===MAP_ZONE?" selected":""}>${esc(z)}</option>`).join("")}
+    </select>
+    <span style="font-size:12px;color:#6b7280">${totMapOrd.toLocaleString("fr-FR")} commandes · ${mapData.length} zones</span>
+  </div>`;
+
+  if(MAP_ZONE==="Toutes"){
+    html+=kpiGrid([
+      scorecard("Total commandes",fN(totMapOrd),"",C.orange),
+      scorecard("Zones actives",mapData.length,"",C.blue),
+      scorecard("Restaurants actifs",uniqueRestos.size,"",C.green),
+      scorecard("Villes couvertes",uniqueCities.size,"",C.purple),
+    ]);
+    html+=`<div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:14px">Commandes par zone (${MAP_CITY==="Tous"?"toutes villes":MAP_CITY})</div>`;
+    mapData.forEach(z=>{
+      const pct=totMapOrd?z.total/totMapOrd*100:0;
+      const dp=z.total?z.delivered/z.total*100:0;
+      html+=`<div class="zone-row" onclick="MAP_ZONE='${z.zone.replace(/'/g,"\\'")}';renderCurrentTab()">
+        <div class="map-zone-header">
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font-size:12px;font-weight:600;color:#f9fafb">${esc(z.zone)}</span>
+            ${z.city&&z.city!=="—"?`<span class="map-zone-city">${esc(z.city)}</span>`:""}
+          </div>
+          <div class="map-zone-stats">
+            <span style="font-size:12px;color:${C.orange};font-weight:700">${fN(z.total)} cmd</span>
+            <span style="font-size:12px;color:#6b7280">${fD(pct,1)}%</span>
+            <span style="font-size:11px;color:${dp>=90?C.green:dp>=75?C.amber:C.red}">✓ ${fD(dp,0)}%</span>
+          </div>
+        </div>
+        <div class="bar8-track"><div class="bar8" style="width:${pct}%;background:${C.orange}"></div></div>
+        <div class="map-zone-footer">${z.restos.length} restaurant(s) · ${fN(z.delivered)} livrées · ${fN(z.cancelled)} annulées · cliquez pour détail</div>
+      </div>`;
+    });
+    html+="</div>";
+  } else if(selZone){
+    html+=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <button class="btn btn-gray" style="flex:unset;padding:5px 10px;font-size:12px" onclick="MAP_ZONE='Toutes';renderCurrentTab()">← Retour</button>
+      <span style="font-size:15px;font-weight:700;color:${C.orange}">${esc(selZone.zone)}</span>
+      ${selZone.city?`<span style="font-size:12px;color:#6b7280">${esc(selZone.city)}</span>`:""}
+    </div>`;
+    html+=kpiGrid([
+      scorecard("Total commandes",fN(selZone.total),"",C.orange),
+      scorecard("Livrées",fN(selZone.delivered),fD(selZone.total?selZone.delivered/selZone.total*100:0)+" %",C.green),
+      scorecard("Annulées",fN(selZone.cancelled),fD(selZone.total?selZone.cancelled/selZone.total*100:0)+" %",C.red),
+      scorecard("Restaurants",selZone.restos.length,"",C.blue),
+      scorecard("Part du total",fD(totMapOrd?selZone.total/totMapOrd*100:0)+" %","",C.purple),
+    ]);
+    html+=`<div class="card" style="overflow:hidden">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">${selZone.restos.length} restaurants — ${esc(selZone.zone)}</div>
+      <div style="overflow-x:auto"><table><thead><tr>${["Restaurant","Total","Livrées","Annulées","Taux livr.","GMV (FCFA)","Panier moy.","Rating"].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>
+      ${selZone.restos.map(r=>{
+        const dp=r.total?r.delivered/r.total*100:0;
+        const pz=r.delivered?r.gmv/r.delivered:0;
+        const rat=r.ratings.length?r.ratings.reduce((a,b)=>a+b,0)/r.ratings.length:0;
+        return`<tr>
+          <td style="font-weight:700">${esc(r.name)}</td>
+          <td style="color:${C.orange};font-weight:700">${fN(r.total)}</td>
+          <td style="color:${C.green}">${fN(r.delivered)}</td>
+          <td style="color:${C.red}">${fN(r.cancelled)}</td>
+          <td style="color:${dp>=90?C.green:dp>=75?C.amber:C.red};font-weight:700">${fD(dp,1)} %</td>
+          <td style="color:${C.orange}">${fN(r.gmv)}</td>
+          <td>${fN(pz)}</td>
+          <td style="color:${rat>=4?C.green:rat>=3.5?C.amber:C.red}">${rat>0?"⭐ "+fD(rat,1):"—"}</td>
+        </tr>`;
+      }).join("")}
+      </tbody></table></div></div>`;
+  }
+  document.getElementById("page-mapping").innerHTML=html;
+}
+
+// ── Recouvrement ──────────────────────────────────────────────────────────────
+function renderRecouvrement(){
+  const rlist=getRlist(FILT_ROWS);
+  const recData=getRecouv(rlist);
+  const rcF=document.getElementById("rcF-sel")?document.getElementById("rcF-sel").value:"Tous";
+  const payF=document.getElementById("payF-sel")?document.getElementById("payF-sel").value:"Tous";
+
+  const totDu=recData.filter(r=>r.mode!=="On The Spot").reduce((s,r)=>s+r.du,0);
+  const totPay=recData.reduce((s,r)=>s+r.montantPaye,0);
+  const totSol=recData.filter(r=>r.mode!=="On The Spot").reduce((s,r)=>s+r.solde,0);
+  const nbImp=recData.filter(r=>r.solde>0&&!r.paid&&r.mode!=="On The Spot").length;
+  const recRate=totDu>0?totPay/totDu*100:0;
+
+  const otsComm=rlist.filter(r=>r.partner.mode==="On The Spot").reduce((s,r)=>s+r.commission,0);
+  const otsSC=rlist.filter(r=>r.partner.mode==="On The Spot").reduce((s,r)=>s+r.svcChg,0);
+  const otsTotal=otsComm+otsSC;
+  const prepDu=recData.filter(r=>r.mode==="Prepaid").reduce((s,r)=>s+r.du,0);
+  const hybPDu=recData.filter(r=>r.mode==="Hybride prepaid").reduce((s,r)=>s+r.du,0);
+  const totPrepDu=prepDu+hybPDu;
+  const fsDu=recData.filter(r=>r.mode==="Frais de service"||r.mode==="DARKSTOR").reduce((s,r)=>s+r.du,0);
+  const hybODu=recData.filter(r=>r.mode==="Hybride On The Spot").reduce((s,r)=>s+r.du,0);
+  const totFsDu=fsDu+hybODu;
+  const eopComm=recData.filter(r=>r.mode==="End Of Period").reduce((s,r)=>s+r.du,0);
+  const eopGmv=recData.filter(r=>r.mode==="End Of Period").reduce((s,r)=>s+r.gmv,0);
+  const eopRend=eopGmv-eopComm;
+  const grandTot=otsTotal+totFsDu+eopComm+totPrepDu;
+
+  const filtRec=recData.filter(r=>(rcF==="Tous"||r.mode===rcF)&&(payF==="Tous"||(payF==="Payé"&&r.paid)||(payF==="Impayé"&&!r.paid&&r.solde>0)));
+
+  const blocs=[
+    {label:"On The Spot — Total perçu",value:otsTotal,color:C.blue,sub:otsSC>0?{label:"dont frais de service",value:otsSC,color:C.green}:null},
+    {label:"Prepaid — À encaisser",value:totPrepDu,color:C.orange,sub:hybPDu>0?{label:"dont hybride prepaid",value:hybPDu,color:C.amber}:null},
+    {label:"Frais de service — Total",value:totFsDu,color:C.green,sub:hybODu>0?{label:"dont hybride OTS",value:hybODu,color:C.amber}:null},
+    {label:"End of Period — À encaisser",value:eopComm,color:C.purple,sub:{label:"⚠ À reverser aux restos",value:eopRend,color:C.red}},
+  ];
+
+  document.getElementById("page-recouvrement").innerHTML=`
+    ${kpiGrid([
+      scorecard("Total à percevoir (FCFA)",fN(totDu),"hors On The Spot",C.orange),
+      scorecard("Total encaissé (FCFA)",fN(totPay),"",C.green),
+      scorecard("Solde restant dû (FCFA)",fN(totSol),"",totSol>0?C.red:C.green),
+      scorecard("Recovery Rate",fD(recRate)+" %",recRate>=90?"✅ Bon":recRate>=70?"⚠ Moyen":"🔴 Critique",recRate>=90?C.green:recRate>=70?C.amber:C.red),
+      scorecard("Partenaires impayés",nbImp,"avec solde > 0",nbImp>0?C.red:C.green),
+    ])}
+    <div class="recouv-bloc">
+      <div class="recouv-total-label">💰 Total perçu — Commission + Frais de service (FCFA)</div>
+      <div class="recouv-total-val">${fN(grandTot)}</div>
+      <div class="recouv-total-sub">OTS ${fN(otsTotal)} · FS ${fN(totFsDu)} · EoP ${fN(eopComm)} · Prepaid ${fN(totPrepDu)}</div>
+    </div>
+    <div class="recouv-blocs">
+      ${blocs.map(b=>`<div class="recouv-bloc-item" style="border-left:3px solid ${b.color}">
+        <div class="rb-label">${esc(b.label)}</div>
+        <div class="rb-val" style="color:${b.color}">${fN(b.value)} FCFA</div>
+        ${b.sub?`<div class="rb-divider"><div class="rb-sub-label">${esc(b.sub.label)}</div><div class="rb-sub-val" style="color:${b.sub.color}">${fN(b.sub.value)} FCFA</div></div>`:""}
+      </div>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <select class="sel" id="rcF-sel" onchange="renderRecouvrement()">
+        <option>Tous</option>${MODES.map(m=>`<option>${esc(m)}</option>`).join("")}
+      </select>
+      <select class="sel" id="payF-sel" onchange="renderRecouvrement()">
+        <option>Tous</option><option>Payé</option><option>Impayé</option>
+      </select>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">${filtRec.length} partenaires</div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr>${["Restaurant","Mode","Livrées","GMV","Montant Dû","Détail","Montant Payé","Solde","Statut","Action"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${filtRec.map(r=>`<tr class="${r.solde>0&&!r.paid&&r.mode!=="On The Spot"?"tr-imp":r.paid?"tr-paid":""}">
+          <td style="font-weight:700">${esc(r.name)}</td>
+          <td>${badge(r.mode)}</td>
+          <td>${r.delivered.toLocaleString("fr-FR")}</td>
+          <td style="color:#9ca3af">${fN(r.gmv)}</td>
+          <td style="color:${C.orange};font-weight:700">${r.mode==="On The Spot"?"—":fN(r.du)}</td>
+          <td style="color:#6b7280">${esc(r.det)}</td>
+          <td>${r.mode!=="On The Spot"?`<input type="number" value="${r.montantPaye}" style="background:#2a2840;border:0.5px solid #2a2840;color:#f9fafb;border-radius:4px;padding:2px 6px;width:90px;font-size:11px" onchange="updateMontant('${r.name.replace(/'/g,"\\'")}',this.value)">`:"—"}</td>
+          <td style="color:${r.solde<=0?C.green:r.solde>r.du*0.5?C.red:C.amber};font-weight:700">${r.mode==="On The Spot"?"—":fN(r.solde)}</td>
+          <td>${r.mode==="On The Spot"?`<span style="color:${C.blue};font-size:10px">Auto</span>`:`<span style="color:${r.paid?C.green:r.solde>0?C.red:C.green};font-size:11px;font-weight:600">${r.paid?"✅ Payé":r.solde>0?"🔴 Impayé":"✅ Soldé"}</span>`}</td>
+          <td>${r.mode!=="On The Spot"?`<button onclick="togglePaid('${r.name.replace(/'/g,"\\'")}',${r.paid})" style="background:${r.paid?"#064e3b":"#450a0a"};color:${r.paid?C.green:C.red};border:none;border-radius:4px;padding:2px 8px;font-size:10px;cursor:pointer;font-weight:600">${r.paid?"✓ Payé":"Marquer payé"}</button>`:""}</td>
+        </tr>`).join("")}
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+function updateMontant(name,val){
+  if(!PDB[name])PDB[name]={mode:"On The Spot",commission:0,fraisService:0,paid:false,montantPaye:0};
+  PDB[name].montantPaye=parseFloat(val)||0;
+  saveDB(PDB);
+}
+
+function togglePaid(name,wasPaid){
+  if(!PDB[name])PDB[name]={mode:"On The Spot",commission:0,fraisService:0,paid:false,montantPaye:0};
+  PDB[name].paid=!wasPaid;
+  saveDB(PDB);
+  renderRecouvrement();
+}
+
+// ── Base Partenaires ──────────────────────────────────────────────────────────
+let BP_SRCH="",BP_MODEF="Tous";
+
+function renderPartenaires(){
+  const plist=Object.entries(PDB).filter(([nm,p])=>(BP_MODEF==="Tous"||p.mode===BP_MODEF)&&(!BP_SRCH||nm.toLowerCase().includes(BP_SRCH.toLowerCase()))).sort((a,b)=>a[0].localeCompare(b[0]));
+
+  const modeCounts=MODES.map(m=>({mode:m,count:Object.values(PDB).filter(p=>p.mode===m).length})).filter(x=>x.count>0);
+
+  document.getElementById("page-partenaires").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div>
+        <div style="font-size:15px;font-weight:700">⚙ Base Partenaires</div>
+        <div style="font-size:11px;color:#6b7280;margin-top:2px">${Object.keys(PDB).length} partenaires · Conservés en mémoire de session</div>
+      </div>
+      <button class="btn btn-green" style="flex:unset;padding:8px 16px" onclick="openNew()">+ Ajouter</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <input class="inp" placeholder="Rechercher..." value="${esc(BP_SRCH)}" oninput="BP_SRCH=this.value;renderPartenaires()" style="min-width:200px"/>
+      <select class="sel" onchange="BP_MODEF=this.value;renderPartenaires()">
+        <option>Tous</option>${MODES.map(m=>`<option${m===BP_MODEF?" selected":""}>${esc(m)}</option>`).join("")}
+      </select>
+      <span style="font-size:12px;color:#6b7280;align-self:center">${plist.length} résultats</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      ${modeCounts.map(x=>`<div class="mode-count" style="border-left:3px solid ${MC[x.mode]||C.gray}"><div style="font-size:10px;color:#9ca3af;margin-bottom:2px">${esc(x.mode)}</div><div style="font-size:16px;font-weight:700;color:${MC[x.mode]||C.gray}">${x.count}</div></div>`).join("")}
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div style="overflow-x:auto"><table>
+        <thead><tr>${["Restaurant","Mode","Commission (%)","Frais service (FCFA)","Actions"].map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${plist.map(([name,p])=>`<tr>
+          <td style="font-weight:700">${esc(name)}</td>
+          <td>${badge(p.mode)}</td>
+          <td style="color:${C.orange};font-weight:700">${p.commission||0} %</td>
+          <td style="color:${p.fraisService>0?C.green:"#6b7280"}">${p.fraisService>0?fN(p.fraisService)+" FCFA":"0 FCFA"}</td>
+          <td>
+            <button onclick="openEdit('${name.replace(/'/g,"\\'")}','${(p.mode||"").replace(/'/g,"\\'")}',${p.commission||0},${p.fraisService||0})" style="background:#2a2840;border:none;color:${C.orange};border-radius:4px;padding:3px 10px;font-size:11px;cursor:pointer;margin-right:6px">✏️ Modifier</button>
+            <button onclick="delPartner('${name.replace(/'/g,"\\'")}' )" style="background:#2a1010;border:none;color:${C.red};border-radius:4px;padding:3px 10px;font-size:11px;cursor:pointer">🗑</button>
+          </td>
+        </tr>`).join("")}
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+function delPartner(name){
+  if(confirm("Supprimer "+name+" ?")){ delete PDB[name];saveDB(PDB);renderPartenaires(); }
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openEdit(name,mode,comm,fs){
+  EDIT_NAME=name; CONFIRM_PENDING=null;
+  showModal(`<div style="color:${C.orange}" class="modal-title">✏️ Modifier — ${esc(name)}</div>
+    <div class="form-label">Mode de facturation</div>
+    <select class="form-sel" id="m-mode">${MODES.map(m=>`<option${m===mode?" selected":""}>${m}</option>`).join("")}</select>
+    <div class="form-label">Commission réelle (%)</div>
+    <input type="number" class="form-inp" id="m-comm" value="${comm}" min="0" max="100" step="0.1"/>
+    <div class="form-label">Frais de service / livraison (FCFA)</div>
+    <input type="number" class="form-inp" id="m-fs" value="${fs}" min="0"/>
+    <div id="m-err" class="err" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-orange" onclick="reqSave()">Enregistrer</button>
+      <button class="btn btn-gray" onclick="closeModal()">Annuler</button>
+    </div>`);
+}
+
+function openNew(){
+  EDIT_NAME="__new__"; CONFIRM_PENDING=null;
+  showModal(`<div style="color:${C.orange}" class="modal-title">➕ Nouveau restaurant</div>
+    <div class="form-label">Nom du restaurant *</div>
+    <input class="form-inp" id="m-name" placeholder="Ex: Pizza Express Dakar"/>
+    <div class="form-label">Mode de facturation</div>
+    <select class="form-sel" id="m-mode">${MODES.map(m=>`<option>${m}</option>`).join("")}</select>
+    <div class="form-label">Commission réelle (%)</div>
+    <input type="number" class="form-inp" id="m-comm" value="0" min="0" max="100" step="0.1"/>
+    <div class="form-label">Frais de service / livraison (FCFA)</div>
+    <input type="number" class="form-inp" id="m-fs" value="0" min="0"/>
+    <div id="m-err" class="err" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-orange" onclick="reqSave()">Enregistrer</button>
+      <button class="btn btn-gray" onclick="closeModal()">Annuler</button>
+    </div>`);
+}
+
+function reqSave(){
+  const mode=document.getElementById("m-mode").value;
+  const comm=parseFloat(document.getElementById("m-comm").value)||0;
+  const fs=parseFloat(document.getElementById("m-fs").value)||0;
+  const errEl=document.getElementById("m-err");
+
+  if(EDIT_NAME==="__new__"){
+    const nm=(document.getElementById("m-name").value||"").trim();
+    if(!nm){errEl.textContent="⚠ Nom obligatoire.";errEl.style.display="block";return;}
+    if(PDB[nm]){errEl.textContent="⚠ Restaurant déjà existant.";errEl.style.display="block";return;}
+    PDB[nm]={mode,commission:comm,fraisService:fs,paid:false,montantPaye:0};
+    saveDB(PDB);closeModal();renderPartenaires();return;
+  }
+
+  const old=PDB[EDIT_NAME]||{};
+  const modeChanged=old.mode!==mode, commChanged=old.commission!==comm;
+  if(modeChanged||commChanged){
+    const changes=[];
+    if(modeChanged)changes.push("Mode : "+(old.mode||"—")+" → "+mode);
+    if(commChanged)changes.push("Commission : "+(old.commission||0)+"% → "+comm+"%");
+    CONFIRM_PENDING={name:EDIT_NAME,mode,commission:comm,fraisService:fs};
+    showModal(`<div style="color:${C.red}" class="modal-title">🔐 Confirmation requise</div>
+      <div style="background:#2a2840;border-radius:8px;padding:12px;margin-bottom:14px">
+        <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">Modifications :</div>
+        ${changes.map(c=>`<div style="font-size:12px;color:${C.amber};margin-bottom:3px">• ${esc(c)}</div>`).join("")}
+      </div>
+      <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">Entrez le mot de passe :</div>
+      <input type="password" id="m-pin" class="form-inp" placeholder="Mot de passe" style="text-align:center;font-size:15px"/>
+      <div id="m-err" class="err" style="display:none"></div>
+      <div class="btn-row">
+        <button class="btn btn-red" onclick="doConfirm()">Confirmer</button>
+        <button class="btn btn-gray" onclick="closeModal()">Annuler</button>
+      </div>`);
+  } else {
+    PDB[EDIT_NAME]=Object.assign({},old,{fraisService:fs});
+    saveDB(PDB);closeModal();renderPartenaires();
+  }
+}
+
+function doConfirm(){
+  const pin=document.getElementById("m-pin").value;
+  const errEl=document.getElementById("m-err");
+  if(pin!==PIN){errEl.textContent="⚠ Mot de passe incorrect.";errEl.style.display="block";return;}
+  const p=CONFIRM_PENDING;
+  PDB[p.name]=Object.assign({},PDB[p.name]||{},{mode:p.mode,commission:p.commission,fraisService:p.fraisService});
+  saveDB(PDB);closeModal();
+  renderPartenaires();
+  if(CUR_TAB==="recouvrement")renderRecouvrement();
+  if(CUR_TAB==="restaurants")renderRestaurants();
+}
+
+function showModal(html){
+  document.getElementById("modal-inner").innerHTML=html;
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){document.getElementById("modal").classList.add("hidden");}
+
+// ── Init upload notice ────────────────────────────────────────────────────────
+window.onload=function(){
+  PDB=Object.assign({},getDB());
+  const dbc=Object.keys(PDB).length;
+  if(dbc>0){
+    const n=document.getElementById("db-notice");
+    n.textContent="✅ "+dbc+" partenaires en mémoire";
+    n.style.display="block";
+  }
+};
+</script>
+</body>
+</html>
